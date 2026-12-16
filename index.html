@@ -168,8 +168,8 @@ button:active{
 <script>
 const fotos = [];
 
-// Carrega 1.png até 10.png (arquivos na raiz do projeto)
-for(let i = 1; i <= 18; i++){
+// Carrega 1.png até 10.png
+for(let i = 1; i <= 10; i++){
     fotos.push(`${i}.png`);
 }
 
@@ -180,21 +180,37 @@ const quadros = [
 ];
 
 function embaralharFotos(){
-    // Remove a classe de revelação primeiro
+    // Remove a classe de revelação
     quadros.forEach(quadro => {
         quadro.classList.remove("revealed");
     });
 
-    // Pequeno delay para a animação de saída + nova imagem
     setTimeout(() => {
-        quadros.forEach((quadro, index) => {
-            const indice = Math.floor(Math.random() * fotos.length);
-            quadro.src = fotos[indice];
+        // Cria uma cópia e embaralha (Fisher-Yates)
+        const disponiveis = [...fotos];
+        
+        for(let i = disponiveis.length - 1; i > 0; i--){
+            const j = Math.floor(Math.random() * (i + 1));
+            [disponiveis[i], disponiveis[j]] = [disponiveis[j], disponiveis[i]];
+        }
 
-            // Revela cada card com um pequeno atraso em cascata
-            setTimeout(() => {
-                quadro.classList.add("revealed");
-            }, index * 120);
+        // Pega as 3 primeiras (já garantido que são diferentes)
+        const selecionadas = disponiveis.slice(0, 3);
+
+        quadros.forEach((quadro, index) => {
+            const caminho = selecionadas[index];
+            
+            quadro.src = caminho;
+
+            quadro.onload = () => {
+                setTimeout(() => {
+                    quadro.classList.add("revealed");
+                }, index * 120);
+            };
+
+            quadro.onerror = () => {
+                console.error(`Erro ao carregar: ${caminho}`);
+            };
         });
     }, 180);
 }
